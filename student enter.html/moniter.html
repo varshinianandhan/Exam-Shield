@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Exam Shield AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 0; }
+  .container { max-width: 850px; margin: 0 auto; padding: 20px; }
+
+  /* Top tab switcher between Student and Admin view */
+  #tabBar { display: flex; justify-content: center; gap: 10px; padding: 10px; background: #1e1b4b; }
+  #tabBar button { background: #312e81; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; }
+  #tabBar button.active { background: #4f46e5; }
+
+  #loginScreen { display: flex; justify-content: center; align-items: center; height: 80vh; }
+  .card { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 320px; text-align: center; }
+  input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem; }
+  button.primary { padding: 10px 20px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+  button.primary:hover { background: #4338ca; }
+
+  #examScreen { display: none; }
+  .header { display: flex; justify-content: space-between; align-items: center; }
+  #timer { font-size: 1.3rem; font-weight: bold; color: #dc2626; }
+  #answerBox { width: 100%; height: 150px; }
+  #submitBtn { margin-top: 12px; background: #16a34a; }
+
+  .camRow { display: flex; gap: 16px; margin: 12px 0; align-items: flex-start; }
+  #webcam { width: 180px; height: 135px; border-radius: 8px; background: #000; border: 3px solid #16a34a; }
+  #webcam.away { border-color: #dc2626; }
+  #camStatus { font-weight: bold; }
+  #camStatus.ok { color: #16a34a; }
+  #camStatus.bad { color: #dc2626; }
+
+  .violationsPanel { margin-top: 16px; padding: 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; }
+  .violationsPanel h4 { margin-top: 0; }
+  #violationList li { color: #b91c1c; margin-bottom: 4px; }
+
+  #resultScreen { display: none; }
+
+  #adminScreen { display: none; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 0.9rem; }
+  th { background: #f3f4f6; }
+
+  /* Live alert toast for admin */
+  #toastBox { position: fixed; top: 60px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 999; }
+  .toast { background: #dc2626; color: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); animation: slideIn 0.3s ease; max-width: 280px; }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  #liveBadge { background: #16a34a; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<div id="tabBar">
+  <button id="studentTabBtn" class="active" onclick="switchTab('student')">🎓 Student View</button>
+  <button id="adminTabBtn" onclick="switchTab('admin')">🛡️ Admin Live Dashboard <span id="liveBadge">LIVE</span></button>
+</div>
+
+<div id="toastBox"></div>
+
+<!-- ================= STUDENT SIDE ================= -->
+<div id="studentSide">
+  <div id="loginScreen">
+    <div class="card">
+      <h2>🛡️ Exam Shield AI</h2>
+      <p style="color:#666">Secure Online Exam Portal</p>
+      <input id="studentName" placeholder="Enter your name" />
+      <select id="examSelect">
+        <option value="dbms">DBMS Fundamentals (2 min demo)</option>
+        <option value="java">Core Java Basics (2 min demo)</option>
+      </select>
+      <button class="primary" onclick="startExam()">Start Exam</button>
+      <p style="font-size:0.75rem;color:#999;margin-top:10px">Camera access needed for face/away detection</p>
+    </div>
+  </div>
+
+  <div id="examScreen" class="container">
+    <div class="header">
+      <h2 id="examTitle">Exam</h2>
+      <div id="timer">02:00</div>
+    </div>
+    <p id="examDesc" style="color:#444"></p>
+
+    <div class="camRow">
+      <video id="webcam" autoplay muted playsinline></video>
+      <div>
+        <div id="camStatus" class="ok">✅ Face detected — looking at screen</div>
+        <p style="font-size:0.8rem;color:#666;max-width:300px">
+          AI proctoring checks your face position every 2 seconds. If you look away
+          or leave the frame for too long, it's logged and admin is alerted instantly.
+        </p>
+      </div>
+    </div>
+
+    <textarea id="answerBox" placeholder="Type your answer here..."></textarea>
+    <br>
+    <button class="primary" id="submitBtn" onclick="submitExam()">Submit Exam</button>
+
+    <div class="violationsPanel">
+      <h4>⚠ Violation Log (<span id="violationCount">0</span>)</h4>
+      <p id="noViolationMsg" style="color:#666">No violations detected. Keep going!</p>
+      <ul id="violationList"></ul>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="container">
+    <h2>✅ Exam Submitted</h2>
+    <p>Thanks, <span id="resultName"></span>! Your exam has been recorded.</p>
+    <p>Total violations detected: <b id="resultViolationCount"></b></p>
+    <button class="primary" onclick="switchTab('admin')">View Admin Dashboard</button>
+  </div>
+</div>
+
+<!-- ================= ADMIN SIDE ================= -->
+<div id="adminScreen" class="container">
+  <h2>📊 Admin Live Dashboard</h2>
+  <p style="color:#666">Updates instantly the moment a student's exam raises a violation — no refresh needed.</p>
+  <table>
+    <thead>
+      <tr><th>Student</th><th>Exam</th><th>Violation Type</th><th>Details</th><th>Time</th></tr>
+    </thead>
+    <tbody id="adminTableBody">
+      <tr><td colspan="5">No violations yet. Waiting for student activity...</td></tr>
+    </tbody>
+  </table>
+  <button class="primary" style="margin-top:16px" onclick="location.reload()">Restart Demo</button>
+</div>
+
+<script>
+  // ---------------- Shared state (acts like the "server" since it's one app) ----------------
+  let violations = [];
+  let warningCount = 0;
+  let timeLeft = 120;
+  let timerInterval = null;
+  let studentName = "";
+  let examId = "";
+  let camStream = null;
+  let camCheckInterval = null;
+  let awayStrikes = 0;
+
+  const exams = {
+    dbms: { title: "DBMS Fundamentals", desc: "Explain normalization (1NF, 2NF, 3NF) with examples." },
+    java: { title: "Core Java Basics", desc: "Explain OOP concepts in Java with real-world analogy." }
+  };
+
+  // ---------------- Tab switching (Student / Admin views in same app) ----------------
+  function switchTab(tab) {
+    document.getElementById("studentSide").style.display = tab === "student" ? "block" : "none";
+    document.getElementById("adminScreen").style.display = tab === "admin" ? "block" : "none";
+    document.getElementById("studentTabBtn").classList.toggle("active", tab === "student");
+    document.getElementById("adminTabBtn").classList.toggle("active", tab === "admin");
+  }
+  switchTab("student");
+
+  // ---------------- Start Exam ----------------
+  async function startExam() {
+    studentName = document.getElementById("studentName").value.trim() || "Anonymous";
+    examId = document.getElementById("examSelect").value;
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("examScreen").style.display = "block";
+    document.getElementById("examTitle").innerText = exams[examId].title;
+    document.getElementById("examDesc").innerText = exams[examId].desc;
+
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    await startWebcam();
+    startTimer();
+    attachProctoringListeners();
+  }
+
+  // ---------------- Webcam + basic "face away" heuristic ----------------
+  async function startWebcam() {
+    const video = document.getElementById("webcam");
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = camStream;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 60; canvas.height = 45;
+      const ctx = canvas.getContext("2d");
+      let lastFrame = null;
+
+      // Every 2s: grab a small frame and check brightness of the center region.
+      // If the center is very dark/empty compared to baseline, treat it as "face not visible".
+      camCheckInterval = setInterval(() => {
+        if (!video.videoWidth) return;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const frame = ctx.getImageData(15, 8, 30, 30).data;
+        let sum = 0;
+        for (let i = 0; i < frame.length; i += 4) {
+          sum += (frame[i] + frame[i+1] + frame[i+2]) / 3;
+        }
+        const brightness = sum / (frame.length / 4);
+
+        const centerLooksEmpty = brightness < 25; // very dark center = likely no face / camera blocked
+        const camEl = document.getElementById("webcam");
+        const statusEl = document.getElementById("camStatus");
+
+        if (centerLooksEmpty) {
+          awayStrikes++;
+          camEl.classList.add("away");
+          statusEl.className = "bad";
+          statusEl.innerText = "⚠ Face not detected — looking away?";
+          if (awayStrikes >= 2) {
+            recordViolation("NO_FACE", "Student's face not visible / looked away from screen");
+            awayStrikes = 0;
+          }
+        } else {
+          camEl.classList.remove("away");
+          statusEl.className = "ok";
+          statusEl.innerText = "✅ Face detected — looking at screen";
+          awayStrikes = 0;
+        }
+      }, 2000);
+    } catch (err) {
+      document.getElementById("camStatus").innerText = "❌ Camera not available — face detection disabled";
+    }
+  }
+
+  function stopWebcam() {
+    if (camCheckInterval) clearInterval(camCheckInterval);
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+  }
+
+  // ---------------- Timer ----------------
+  function startTimer() {
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitExam();
+      }
+    }, 1000);
+  }
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+    const s = String(timeLeft % 60).padStart(2, "0");
+    document.getElementById("timer").innerText = `⏱ ${m}:${s}`;
+  }
+
+  // ---------------- Violation Recording -> instantly pushed to Admin ----------------
+  function recordViolation(type, details) {
+    warningCount++;
+    const entry = {
+      student: studentName,
+      exam: exams[examId].title,
+      type, details,
+      time: new Date().toLocaleTimeString()
+    };
+    violations.push(entry);
+
+    document.getElementById("violationCount").innerText = violations.length;
+    document.getElementById("noViolationMsg").style.display = "none";
+    const li = document.createElement("li");
+    li.innerText = `[${entry.time}] ${type} — ${details}`;
+    document.getElementById("violationList").appendChild(li);
+
+    pushToAdminDashboard(entry);
+    showAdminToast(entry);
+
+    if (warningCount >= 5) {
+      alert("Too many violations detected! Exam will be auto-submitted.");
+      submitExam();
+    }
+  }
+
+  // Updates the admin table live (same app, shared JS state = instant "message")
+  function pushToAdminDashboard(entry) {
+    const tbody = document.getElementById("adminTableBody");
+    if (tbody.children.length === 1 && tbody.children[0].children.length === 1) {
+      tbody.innerHTML = ""; // clear the "waiting..." row
+    }
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${entry.student}</td><td>${entry.exam}</td><td>${entry.type}</td><td>${entry.details}</td><td>${entry.time}</td>`;
+    tbody.prepend(row);
+  }
+
+  // Pop-up alert on the admin side, like a message notification
+  function showAdminToast(entry) {
+    const box = document.getElementById("toastBox");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerText = `🚨 ${entry.student}: ${entry.type} — ${entry.details}`;
+    box.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  // ---------------- Proctoring Listeners ----------------
+  function attachProctoringListeners() {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) recordViolation("TAB_SWITCH", "Student switched tab or minimized window");
+    });
+    window.addEventListener("blur", () => recordViolation("TAB_SWITCH", "Window lost focus"));
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) recordViolation("FULLSCREEN_EXIT", "Student exited fullscreen mode");
+    });
+    document.addEventListener("copy", (e) => { e.preventDefault(); recordViolation("COPY_PASTE", "Copy attempted"); });
+    document.addEventListener("paste", (e) => { e.preventDefault(); recordViolation("COPY_PASTE", "Paste attempted"); });
+    document.addEventListener("cut", (e) => { e.preventDefault(); recordViolation("COPY_PASTE", "Cut attempted"); });
+    document.addEventListener("contextmenu", (e) => { e.preventDefault(); recordViolation("RIGHT_CLICK", "Right-click context menu attempted"); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === "U")) {
+        e.preventDefault();
+        recordViolation("DEVTOOLS_OPEN", `Blocked shortcut: ${e.key}`);
+      }
+    });
+  }
+
+  // ---------------- Submit ----------------
+  function submitExam() {
+    clearInterval(timerInterval);
+    stopWebcam();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    document.getElementById("examScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+    document.getElementById("resultName").innerText = studentName;
+    document.getElementById("resultViolationCount").innerText = violations.length;
+  }
+</script>
+
+</body>
+</html>
