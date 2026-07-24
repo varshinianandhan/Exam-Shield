@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>StackFlow Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#0b1020;
+color:white;
+display:flex;
+}
+
+.sidebar{
+width:220px;
+background:#121a33;
+height:100vh;
+padding:20px;
+}
+
+.sidebar h2{
+color:#6c8cff;
+margin-bottom:25px;
+}
+
+.sidebar a{
+display:block;
+color:#c9d2ff;
+text-decoration:none;
+margin:8px 0;
+padding:8px;
+border-radius:6px;
+}
+
+.sidebar a:hover{
+background:#1c2645;
+}
+
+.main{
+flex:1;
+padding:25px;
+}
+
+/* cards */
+
+.cards{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+}
+
+.card{
+background:#182243;
+padding:20px;
+border-radius:12px;
+}
+
+.card h1{
+margin:10px 0;
+}
+
+/* board */
+
+.board{
+margin-top:30px;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.column{
+background:#161f3d;
+padding:15px;
+border-radius:12px;
+}
+
+.task{
+background:#0f1733;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+font-size:14px;
+}
+
+.badge{
+padding:3px 7px;
+border-radius:6px;
+font-size:11px;
+}
+
+.high{background:#ff5757;}
+.medium{background:#f5c542;color:black;}
+.low{background:#32d296;color:black;}
+
+.bottom{
+margin-top:30px;
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:20px;
+}
+
+.panel{
+background:#182243;
+padding:20px;
+border-radius:12px;
+}
+
+/* throughput */
+
+.bar{
+background:#2d3b66;
+height:8px;
+border-radius:10px;
+margin:6px 0 15px 0;
+}
+
+.bar div{
+height:100%;
+background:#6c8cff;
+border-radius:10px;
+}
+
+/* API log */
+
+.log{
+display:flex;
+justify-content:space-between;
+padding:7px 0;
+border-bottom:1px solid #2c3666;
+font-size:14px;
+}
+
+.time{
+color:#a6b0e0;
+font-size:12px;
+}
+
+/* team */
+
+.member{
+margin:10px 0;
+}
+
+.progress{
+height:8px;
+background:#2d3b66;
+border-radius:10px;
+margin-top:5px;
+}
+
+.progress div{
+height:100%;
+background:#6c8cff;
+border-radius:10px;
+}
+
+/* donut chart */
+
+.donut{
+width:150px;
+height:150px;
+border-radius:50%;
+background:conic-gradient(
+#5dd3a3 0% 30%,
+#ffd166 30% 60%,
+#7aa2ff 60% 100%
+);
+display:flex;
+align-items:center;
+justify-content:center;
+margin:auto;
+}
+
+.donut span{
+background:#182243;
+width:90px;
+height:90px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+}
+
+.legend{
+margin-top:10px;
+font-size:14px;
+}
+
+.legend div{
+margin:4px 0;
+}
+
+.green{color:#5dd3a3;}
+.yellow{color:#ffd166;}
+.blue{color:#7aa2ff;}
+
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<h2>StackFlow</h2>
+
+<a href="#">Dashboard</a>
+<a href="#">My Tasks</a>
+<a href="#">Projects</a>
+
+<br>
+
+<a href="#">API Logs</a>
+<a href="#">Database</a>
+<a href="#">Auth</a>
+
+<br>
+
+<a href="#">Analytics</a>
+<a href="#">Settings</a>
+
+</div>
+
+
+<div class="main">
+
+<!-- top cards -->
+
+<div class="cards">
+
+<div class="card">
+<p>Total Tasks</p>
+<h1>10</h1>
+</div>
+
+<div class="card">
+<p>In Progress</p>
+<h1>3</h1>
+</div>
+
+<div class="card">
+<p>Completed</p>
+<h1>3</h1>
+</div>
+
+<div class="card">
+<p>Velocity</p>
+<h1>30%</h1>
+</div>
+
+</div>
+
+
+<!-- sprint board -->
+
+<h2 style="margin-top:25px;">Sprint Board</h2>
+
+<div class="board">
+
+<div class="column">
+<h3>TO DO</h3>
+
+<div class="task">
+Design REST API endpoints for /auth<br>
+<span class="badge high">high</span>
+</div>
+
+<div class="task">
+Setup PostgreSQL schema & migrations<br>
+<span class="badge high">high</span>
+</div>
+
+<div class="task">
+Configure Docker Compose<br>
+<span class="badge low">low</span>
+</div>
+
+<div class="task">
+Create Swagger Docs<br>
+<span class="badge low">low</span>
+</div>
+
+</div>
+
+
+<div class="column">
+<h3>IN PROGRESS</h3>
+
+<div class="task">
+Implement JWT authentication<br>
+<span class="badge high">high</span>
+</div>
+
+<div class="task">
+Build React dashboard components<br>
+<span class="badge medium">medium</span>
+</div>
+
+<div class="task">
+Write unit tests<br>
+<span class="badge medium">medium</span>
+</div>
+
+</div>
+
+
+<div class="column">
+<h3>DONE</h3>
+
+<div class="task">
+Integrate Stripe payment API<br>
+<span class="badge high">high</span>
+</div>
+
+<div class="task">
+Deploy AWS EC2 with CI/CD<br>
+<span class="badge medium">medium</span>
+</div>
+
+<div class="task">
+Optimize database query performance<br>
+<span class="badge medium">medium</span>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- bottom -->
+
+<div class="bottom">
+
+<div class="panel">
+
+<h3>Weekly Throughput</h3>
+
+Mon
+<div class="bar"><div style="width:40%"></div></div>
+
+Tue
+<div class="bar"><div style="width:70%"></div></div>
+
+Wed
+<div class="bar"><div style="width:35%"></div></div>
+
+Thu
+<div class="bar"><div style="width:90%"></div></div>
+
+Fri
+<div class="bar"><div style="width:60%"></div></div>
+
+Sat
+<div class="bar"><div style="width:45%"></div></div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Priority Split</h3>
+
+<div class="donut">
+<span>30%</span>
+</div>
+
+<div class="legend">
+<div class="green">● Done 30%</div>
+<div class="yellow">● In Progress 30%</div>
+<div class="blue">● To Do 40%</div>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- API + team -->
+
+<div class="bottom">
+
+<div class="panel">
+
+<h3>API Activity Log</h3>
+
+<div class="log">
+GET /api/tasks → 200 OK (12ms)
+<span class="time">just now</span>
+</div>
+
+<div class="log">
+POST /api/tasks → 201 Created
+<span class="time">2m ago</span>
+</div>
+
+<div class="log">
+PUT /api/tasks/7 → status=done
+<span class="time">5m ago</span>
+</div>
+
+<div class="log">
+DB query: SELECT users (4ms)
+<span class="time">8m ago</span>
+</div>
+
+<div class="log">
+Auth: JWT issued for user #42
+<span class="time">11m ago</span>
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Team Velocity</h3>
+
+<div class="member">
+Arun K
+<div class="progress"><div style="width:78%"></div></div>
+</div>
+
+<div class="member">
+Priya S
+<div class="progress"><div style="width:65%"></div></div>
+</div>
+
+<div class="member">
+Dev R
+<div class="progress"><div style="width:90%"></div></div>
+</div>
+
+<div class="member">
+Meera V
+<div class="progress"><div style="width:52%"></div></div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
